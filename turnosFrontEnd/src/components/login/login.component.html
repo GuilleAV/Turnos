@@ -1,0 +1,60 @@
+<div class="w-full max-w-md">
+  <form (submit)="$event.preventDefault(); handleLogin()" class="bg-slate-800/60 backdrop-blur-sm p-8 rounded-xl shadow-2xl text-center">
+    <div class="flex justify-center mb-6">
+       <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.657 7.343A8 8 0 0117.657 18.657z" />
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.879 16.121A3 3 0 1014.12 11.88a3 3 0 00-4.242 4.242z" />
+      </svg>
+    </div>
+    <h1 class="text-3xl font-bold text-white mb-2">Gestor de Citas de Salón</h1>
+    <p class="text-slate-400 mb-8">Bienvenido/a de nuevo. Inicie sesión.</p>
+
+    @if (errorMessage()) {
+      <div class="bg-red-500/20 border border-red-500 text-red-300 px-4 py-3 rounded-lg relative mb-6" role="alert">
+        <span class="block sm:inline">{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <div class="space-y-4">
+      <div>
+        <label for="username" class="sr-only">Usuario</label>
+        <input 
+          id="username" 
+          name="username" 
+          type="text" 
+          autocomplete="username" 
+          required
+          [value]="username()"
+          (input)="username.set($event.target.value)"
+          placeholder="Nombre de Usuario"
+          class="w-full py-3 px-4 bg-slate-700/50 text-white placeholder-slate-400 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors">
+      </div>
+      <div>
+        <label for="password" class="sr-only">Contraseña</label>
+        <input 
+          id="password" 
+          name="password" 
+          type="password" 
+          autocomplete="current-password" 
+          required
+          [value]="password()"
+          (input)="password.set($event.target.value)"
+          placeholder="Contraseña"
+          class="w-full py-3 px-4 bg-slate-700/50 text-white placeholder-slate-400 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors">
+      </div>
+    </div>
+    
+    <div class="mt-8">
+      <button 
+        type="submit" 
+        [disabled]="isLoading()"
+        class="w-full py-3 px-4 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-75 transition-all transform hover:scale-105 disabled:bg-indigo-400 disabled:scale-100">
+        @if (isLoading()) {
+          <span>Cargando...</span>
+        } @else {
+          <span>Iniciar Sesión</span>
+        }
+      </button>
+    </div>
+  </form>
+</div>

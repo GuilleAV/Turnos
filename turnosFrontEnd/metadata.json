@@ -1,0 +1,5 @@
+{
+  "name": "App Turnos de Peluqueria",
+  "description": "An elegant web application for managing hairdresser appointments. Users can view, change, or cancel their bookings, while administrators can manage services, availability, and user access.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Salon Appointments Manager",
+  "short_name": "SalonApp",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "description": "An elegant web application for managing hairdresser appointments."
+}

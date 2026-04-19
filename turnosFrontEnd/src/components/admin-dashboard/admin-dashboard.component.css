@@ -1,0 +1,13 @@
+/* Estilos para AdminDashboardComponent */
+
+details > summary {
+  list-style: none;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details[open] .details-arrow {
+  transform: rotate(180deg);
+}

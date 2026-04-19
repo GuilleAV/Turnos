@@ -1,0 +1,193 @@
+<div>
+  <div class="border-b border-slate-200">
+    <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+      <button (click)="selectTab('appointments')" 
+        [class]="currentTab() === 'appointments' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'"
+        class="whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm transition-colors focus:outline-none">
+        Citas
+      </button>
+      <button (click)="selectTab('users')" 
+        [class]="currentTab() === 'users' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'"
+        class="whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm transition-colors focus:outline-none">
+        Gestión de Usuarios
+      </button>
+    </nav>
+  </div>
+
+  <div class="mt-6">
+    @if (isLoading()) {
+      <div class="text-center py-10">
+        <p class="text-slate-500">Cargando datos...</p>
+      </div>
+    } @else {
+      <!-- Users Tab -->
+      @if (currentTab() === 'users') {
+        <div class="mb-4 text-right">
+          <button (click)="showAddUserForm.set(true)" class="px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors">
+            Añadir Usuario
+          </button>
+        </div>
+        @if(showAddUserForm()) {
+          <form (submit)="$event.preventDefault(); handleAddUser()" class="p-4 mb-6 bg-slate-50 border rounded-lg space-y-4">
+            <h3 class="text-lg font-semibold text-slate-800">Nuevo Usuario</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <input type="text" placeholder="Nombre Completo" required [value]="newUserName()" (input)="newUserName.set($event.target.value)" class="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+              <input type="text" placeholder="Nombre de Usuario" required [value]="newUserUsername()" (input)="newUserUsername.set($event.target.value)" class="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+              <input type="password" placeholder="Contraseña" required [value]="newUserPassword()" (input)="newUserPassword.set($event.target.value)" class="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" (click)="resetAddUserForm()" class="px-4 py-2 bg-slate-200 text-slate-700 font-semibold rounded-lg hover:bg-slate-300 transition-colors">Cancelar</button>
+              <button type="submit" class="px-4 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition-colors">Guardar Usuario</button>
+            </div>
+          </form>
+        }
+
+        <div class="flow-root">
+          <div class="divide-y divide-slate-200 border rounded-lg overflow-hidden">
+            <!-- Header for larger screens -->
+            <div class="hidden sm:grid grid-cols-5 gap-4 px-4 py-2 font-semibold text-sm text-slate-600 bg-slate-100">
+              <div>Nombre</div>
+              <div>Contraseña</div>
+              <div>Rol</div>
+              <div>Estado</div>
+              <div class="text-right">Acción</div>
+            </div>
+            <!-- Data rows -->
+            @for (user of users(); track user.id) {
+              @if (user.role !== 'admin') {
+                <div class="p-4 sm:grid sm:grid-cols-5 sm:gap-4 sm:items-center hover:bg-slate-50" [class]="editingUser()?.id === user.id ? '!bg-indigo-50' : ''">
+                  @if (editingUser()?.id === user.id) {
+                    <!-- Edit Mode -->
+                    <div><input type="text" [value]="editingUser()!.name" (input)="updateEditingUserField('name', $event)" class="w-full px-2 py-1 border border-slate-300 rounded-md shadow-sm text-sm"></div>
+                    <div><input type="text" [value]="editingUser()!.password" (input)="updateEditingUserField('password', $event)" class="w-full px-2 py-1 border border-slate-300 rounded-md shadow-sm text-sm"></div>
+                    <div><span class="text-sm text-slate-600 capitalize">{{ user.role }}</span></div>
+                    <div>
+                      <button (click)="toggleEditingUserStatus()" [class]="editingUser()!.enabled ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors">
+                        {{ editingUser()!.enabled ? 'Habilitado' : 'Deshabilitado' }}
+                      </button>
+                    </div>
+                    <div class="mt-4 text-right sm:mt-0 flex justify-end gap-2">
+                       <button (click)="cancelEditUser()" class="px-3 py-1 bg-slate-200 text-slate-700 text-xs font-semibold rounded-md hover:bg-slate-300">Cancelar</button>
+                       <button (click)="saveUser()" class="px-3 py-1 bg-green-600 text-white text-xs font-semibold rounded-md hover:bg-green-700">Guardar</button>
+                    </div>
+                  } @else {
+                    <!-- Display Mode -->
+                    <div><p class="font-medium text-slate-900">{{ user.name }}</p></div>
+                    <div><p class="text-sm text-slate-500 font-mono">{{ user.password }}</p></div>
+                    <div class="mt-1 flex justify-between sm:mt-0"><span class="text-sm text-slate-500 sm:hidden">Rol:</span><span class="text-sm text-slate-600 capitalize">{{ user.role }}</span></div>
+                    <div class="mt-1 flex justify-between sm:mt-0">
+                      <span class="text-sm text-slate-500 sm:hidden">Estado:</span>
+                      <span>
+                        <span [class]="user.enabled ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium">
+                          {{ user.enabled ? 'Habilitado' : 'Deshabilitado' }}
+                        </span>
+                      </span>
+                    </div>
+                    <div class="mt-4 text-right sm:mt-0">
+                      <button (click)="startEditUser(user)" class="text-indigo-600 hover:text-indigo-900 font-medium text-sm">
+                        Editar
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Appointments Tab -->
+      @if (currentTab() === 'appointments') {
+        <div class="p-4 mb-6 bg-slate-50 border rounded-lg space-y-4">
+          <p class="font-semibold text-slate-700">Filtros</p>
+          <div class="flex flex-col sm:flex-row gap-4">
+            <!-- Status Filters -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button (click)="setFilter('all')" [class]="statusFilter() === 'all' ? 'bg-indigo-600 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100'"
+                class="px-4 py-1.5 rounded-full font-semibold text-sm transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-75">
+                Todas
+              </button>
+              <button (click)="setFilter('confirmed')" [class]="statusFilter() === 'confirmed' ? 'bg-green-500 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100'"
+                class="px-4 py-1.5 rounded-full font-semibold text-sm transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-75">
+                Confirmadas
+              </button>
+              <button (click)="setFilter('finished')" [class]="statusFilter() === 'finished' ? 'bg-blue-500 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100'"
+                class="px-4 py-1.5 rounded-full font-semibold text-sm transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-75">
+                Finalizadas
+              </button>
+              <button (click)="setFilter('cancelled')" [class]="statusFilter() === 'cancelled' ? 'bg-amber-500 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100'"
+                class="px-4 py-1.5 rounded-full font-semibold text-sm transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-opacity-75">
+                Canceladas
+              </button>
+            </div>
+            <!-- Date Filters -->
+            <div class="flex-grow flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3">
+              <div class="flex items-center gap-2">
+                <label for="startDate" class="text-sm font-medium text-slate-600">Desde:</label>
+                <input type="date" id="startDate" [value]="startDateFilter() || ''" (input)="handleDateChange('start', $event)" class="px-2 py-1 border border-slate-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+              </div>
+              <div class="flex items-center gap-2">
+                <label for="endDate" class="text-sm font-medium text-slate-600">Hasta:</label>
+                <input type="date" id="endDate" [value]="endDateFilter() || ''" (input)="handleDateChange('end', $event)" class="px-2 py-1 border border-slate-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+              </div>
+              <button (click)="clearDateFilter()" class="px-3 py-1.5 text-sm bg-slate-200 text-slate-700 font-semibold rounded-md hover:bg-slate-300 transition-colors">Limpiar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          @for (group of groupedAppointments(); track group.staffId) {
+            <details class="bg-slate-50 border border-slate-200 rounded-lg overflow-hidden transition-shadow hover:shadow-md" open>
+              <summary class="px-6 py-4 font-semibold text-slate-800 cursor-pointer flex justify-between items-center list-none">
+                <div>
+                  <h3 class="text-lg">{{ group.staffName }}</h3>
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm mt-1 text-slate-500">
+                      <span>Total (filtro): <span class="font-bold text-slate-700">{{group.counts.total}}</span></span>
+                      @if (group.counts.confirmed > 0) { <span class="text-green-600 font-medium">Confirmadas: <span class="font-bold">{{group.counts.confirmed}}</span></span> }
+                      @if (group.counts.finished > 0) { <span class="text-blue-600 font-medium">Finalizadas: <span class="font-bold">{{group.counts.finished}}</span></span> }
+                      @if (group.counts.cancelled > 0) { <span class="text-amber-600 font-medium">Canceladas: <span class="font-bold">{{group.counts.cancelled}}</span></span> }
+                  </div>
+                </div>
+                <svg class="w-5 h-5 transform transition-transform details-arrow text-slate-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+              </summary>
+              <div class="border-t border-slate-200 p-0 sm:p-4 bg-white">
+                <div class="flow-root">
+                  <div class="divide-y divide-slate-100">
+                    <div class="hidden sm:grid grid-cols-4 gap-4 px-4 py-2 font-semibold text-sm text-slate-600 bg-slate-50">
+                        <div>Cliente</div>
+                        <div>Servicio</div>
+                        <div>Fecha y Hora</div>
+                        <div>Estado</div>
+                    </div>
+                    @for (appointment of group.appointments; track appointment.id) {
+                      <div class="p-4 sm:grid sm:grid-cols-4 sm:gap-4 sm:items-center hover:bg-slate-50/50">
+                          <div><p class="font-medium text-slate-900">{{ appointment.userName }}</p></div>
+                          <div class="mt-1 flex justify-between sm:mt-0"><span class="text-sm text-slate-500 sm:hidden">Servicio:</span><span class="text-sm text-slate-600">{{ appointment.serviceName }}</span></div>
+                          <div class="mt-1 flex justify-between sm:mt-0"><span class="text-sm text-slate-500 sm:hidden">Fecha:</span><span class="text-sm text-slate-600">{{ getFormattedDate(appointment.date) }}</span></div>
+                          <div class="mt-1 flex justify-between sm:mt-0"><span class="text-sm text-slate-500 sm:hidden">Estado:</span>
+                            <span>
+                              @switch (appointment.status) {
+                                @case ('confirmed') { <span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800 capitalize">Confirmada</span> }
+                                @case ('cancelled') { <span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800 capitalize">Cancelada</span> }
+                                @case ('finished') { <span class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 capitalize">Finalizada</span> }
+                              }
+                            </span>
+                          </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            </details>
+          }
+          @if(groupedAppointments().length === 0) {
+            <div class="text-center py-10 px-6 bg-slate-50 rounded-lg border-2 border-dashed border-slate-200">
+              <h3 class="mt-2 text-lg font-medium text-slate-800">No hay citas que coincidan con el filtro</h3>
+              <p class="mt-1 text-sm text-slate-500">Prueba a seleccionar un filtro diferente o espera a que se registren nuevas citas.</p>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+</div>
